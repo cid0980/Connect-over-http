@@ -32,6 +32,7 @@ python3 scripts/github_device_flow.py --expected-login cid0980 -- gh api user --
 ## Safety rules for agents
 
 - Never request a password, recovery code, browser cookie, private key, or pasted personal access token.
+- Do not ask users to paste OAuth authorization codes into chat; use the provider CLI prompt or a secure, non-logging handoff and keep codes in memory only.
 - Let the user sign in and approve the one-time code in their own browser.
 - Verify `/user` before any write; stop if the account is not the expected one.
 - Keep a user-approved login active in the current workspace across turns until the user explicitly says the task is done. Do not trigger a new login between turns unless the token expires, is revoked, or the process loses state.

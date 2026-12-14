@@ -3,6 +3,7 @@
 - Treat this repository as a guide, not as a credential store.
 - Use only official provider authentication flows and official CLI tools.
 - Never request or print passwords, recovery codes, cookies, private keys, client secrets, or access tokens.
+- Do not ask users to paste OAuth authorization codes into chat; use the provider CLI prompt or a secure, non-logging handoff and keep the code in memory only.
 - Let the account owner approve login in their own browser.
 - Verify the account and the exact resource before making changes.
 - Keep an approved login active in the current workspace across turns until the user explicitly says the work is done. Do not ask for reauthentication between turns unless the token expires, is revoked, or the process loses its state.
