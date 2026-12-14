@@ -1,0 +1,38 @@
+# Connect-over-HTTP
+
+A small, provider-specific playbook for user-approved CLI authentication from remote or headless AI-agent environments.
+
+## Important: there is no universal login
+
+An AI agent cannot sign in to every website with one shared OAuth flow. Each provider and CLI has its own supported authentication flow, permissions, and policy. Use the provider's official CLI or documented OAuth flow. If a provider does not support a safe headless flow, stop and ask the user to complete its official sign-in locally.
+
+## Supported examples
+
+| Provider | Interactive / remote CLI path | Headless automation |
+| --- | --- | --- |
+| GitHub | GitHub CLI device flow (`gh auth login --web`) or the example script in `scripts/` | Use a short-lived, least-privilege token in `GH_TOKEN` for one process; never commit it |
+| Firebase | `firebase login`; on a remote machine without localhost access, use `firebase login --no-localhost` | Firebase recommends Application Default Credentials (ADC). `FIREBASE_TOKEN` / `firebase login:ci` is legacy and less secure |
+
+Firebase references: [CLI authentication and CI guidance](https://firebase.google.com/docs/cli).
+
+## GitHub device-flow example
+
+The example requests `repo workflow` authorization, shows a one-time code, polls GitHub's token endpoint, verifies the signed-in account, and passes the access token only as `GH_TOKEN` to a child command. It does not print or write the access token.
+
+```sh
+python3 scripts/github_device_flow.py --expected-login cid0980 -- gh api user --jq .login
+```
+
+`repo` can grant broad repository access for the authorizing account. Only approve it when that scope is intended. `gh auth login --with-token` has additional scope requirements; this example uses the documented `GH_TOKEN` environment-variable path instead of saving credentials in the CLI config.
+
+## Safety rules for agents
+
+- Never request a password, recovery code, browser cookie, private key, or pasted personal access token.
+- Let the user sign in and approve the one-time code in their own browser.
+- Verify `/user` before any write; stop if the account is not the expected one.
+- Keep a user-approved login active in the current workspace across turns until the user explicitly says the task is done. Do not trigger a new login between turns unless the token expires, is revoked, or the process loses state.
+- Use tokens only in memory or a child-process environment. Never log, commit, or persist them.
+- At task completion, stop the auth process and clear temporary credentials; tell the user how to revoke provider-side access if applicable.
+- Limit operations to the explicitly named owner/repository and branch; never force-push or bypass branch protection.
+- Read repository instructions and run tests before proposing a push.
+- Treat public repositories and commits as visible to everyone.
