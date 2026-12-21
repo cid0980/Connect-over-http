@@ -11,7 +11,7 @@ An AI agent cannot sign in to every website with one shared OAuth flow. Each pro
 | Provider | Interactive / remote CLI path | Headless automation |
 | --- | --- | --- |
 | GitHub | GitHub CLI device flow (`gh auth login --web`) or the example script in `scripts/` | Use a least-privilege token in `GH_TOKEN` for one process; never commit it |
-| Firebase | `firebase login`; on a remote machine without localhost access, use `firebase login --no-localhost` | Firebase recommends Application Default Credentials (ADC). `FIREBASE_TOKEN` / `firebase login:ci` is legacy and less secure |
+| Firebase | `firebase login`; on a remote machine without localhost access, use `firebase login --no-localhost` or `scripts/firebase_remote_login.py` | Firebase recommends Application Default Credentials (ADC). `FIREBASE_TOKEN` / `firebase login:ci` is legacy and less secure |
 | Vercel | `vercel login`, then verify with `vercel whoami` | Use `VERCEL_TOKEN` in the child process environment; prefer project-scoped tokens |
 | Hostinger | `hostinger auth login`, then verify with `hostinger auth status` | Use `HOSTINGER_API_TOKEN` in the child process environment; never commit it |
 
