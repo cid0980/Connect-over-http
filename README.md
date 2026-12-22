@@ -41,3 +41,21 @@ python3 scripts/github_device_flow.py --expected-login cid0980 -- gh api user --
 - Limit operations to the explicitly named owner/repository and branch; never force-push or bypass branch protection.
 - Read repository instructions and run tests before proposing a push.
 - Treat public repositories and commits as visible to everyone.
+
+## RAM-only session broker (`scripts/gh_session.py`)
+
+To avoid re-running GitHub's device login on every push in a headless agent session, start the RAM-only session broker **once**:
+
+```bash
+python3 scripts/gh_session.py <github-username> /tmp/gh_session.sock
+```
+
+The OAuth token is held **strictly in process RAM** (never written to disk, logs, or URLs) and listens on a `0600` Unix socket until stopped:
+
+```bash
+# Push a repo through the active session
+echo '{"op":"push","dir":"/path/to/repo","branch":"main"}' | python3 -c "import socket,sys; s=socket.socket(socket.AF_UNIX); s.connect('/tmp/gh_session.sock'); s.sendall(sys.stdin.buffer.read()); print(s.recv(4096).decode())"
+
+# Stop the broker (explicit logout)
+echo '{"op":"stop"}' | python3 -c "import socket,sys; s=socket.socket(socket.AF_UNIX); s.connect('/tmp/gh_session.sock'); s.sendall(sys.stdin.buffer.read()); print(s.recv(4096).decode())"
+```
